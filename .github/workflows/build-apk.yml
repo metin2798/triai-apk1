@@ -1,0 +1,38 @@
+name: Android APK Derle
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 8.10.2 kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Debug APK oluştur
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: APK dosyasını yeniden adlandır
+        run: cp app/build/outputs/apk/debug/app-debug.apk TriAI-Komuta-Merkezi.apk
+
+      - name: APK dosyasını indirilebilir olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: TriAI-Komuta-Merkezi-APK
+          path: TriAI-Komuta-Merkezi.apk
+          retention-days: 30
+
